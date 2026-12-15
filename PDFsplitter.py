@@ -405,7 +405,7 @@ class SplitWindow:
         self.running = False
         self.controls = []
 
-        root.title("PDF Splitter")
+        root.title("PDFsplitter")
         root.geometry("960x760")
         root.minsize(740, 610)
         root.protocol("WM_DELETE_WINDOW", self.close)

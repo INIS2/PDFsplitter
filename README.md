@@ -1,4 +1,4 @@
-# PDF Splitter
+# PDFsplitter
 
 PDF를 페이지 범위나 목차의 분류에 따라 여러 PDF로 나누는 데스크톱 앱입니다. `input 목차`에 페이지를 직접 입력하거나 인덱스 엑셀(`.xlsx`)을 불러와 작업할 수 있습니다.
 
@@ -8,17 +8,17 @@ PDF를 페이지 범위나 목차의 분류에 따라 여러 PDF로 나누는 �
 
 | 파일 | 역할 |
 | --- | --- |
-| [PDF-Splitter.py](PDF-Splitter.py) | 화면, 엑셀 입출력, 페이지 범위 검증, PDF 분할을 담당하는 실행 파일 |
+| [PDFsplitter.py](PDFsplitter.py) | 화면, 엑셀 입출력, 페이지 범위 검증, PDF 분할을 담당하는 실행 파일 |
 | [example/CIIP.pdf](example/CIIP.pdf) | 분할을 연습할 수 있는 예제 PDF ([KISA 원본 게시물](https://www.kisa.or.kr/2060204/form?lang_type=KO&postSeq=22)) |
 | [example/CIIP-index.xlsx](example/CIIP-index.xlsx) | KISA의 상세가이드 PDF에 대응하는 예제 인덱스 엑셀 |
 
 ## 설치와 실행
 
-Tkinter가 포함된 Python 3가 필요합니다. `PDF-Splitter` 폴더에서 아래 명령을 실행합니다.
+Tkinter가 포함된 Python 3가 필요합니다. `PDFsplitter` 폴더에서 아래 명령을 실행합니다.
 
 ```powershell
 python -m pip install PyPDF2 openpyxl
-python PDF-Splitter.py
+python PDFsplitter.py
 ```
 
 ## 화면 구성
