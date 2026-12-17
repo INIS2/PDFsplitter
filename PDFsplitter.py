@@ -219,7 +219,7 @@ def page_span_warning(requested, clipped, *, open_end):
     return f"{label}이 PDF 범위를 벗어나 {clipped[0]}~{clipped[1]}쪽만 저장합니다."
 
 
-def is_empty_classification(value):
+def is_name_placeholder(value):
     text = cell_text(value)
     return not text or re.fullmatch(r"[-‐‑‒–—―−－]+", text) is not None
 
@@ -237,8 +237,8 @@ def build_split_ranges(rows, level):
             values = {row[field] for row in members}
             if len(values) == 1:
                 common[field] = values.pop()
-            elif field in LEVELS and all(is_empty_classification(value) for value in values):
-                common[field] = "-"
+            elif field in LEVELS and all(is_name_placeholder(value) for value in values):
+                common[field] = ""
         spans = []
         for row in members:
             start, end = row[START], row[END]
@@ -251,18 +251,21 @@ def build_split_ranges(rows, level):
 
 
 def filename_values(common, fields):
-    values = dict(common)
+    values = {}
+    if not is_name_placeholder(common.get(OPTION)):
+        values[OPTION] = common[OPTION]
     parent = None
     parent_used = False
-    # 같은 상위 이름을 쓸 때는 선택된 항목 중 가장 높은 자리에 한 번만 넣습니다.
     for field in LEVELS:
         if field not in common:
+            # 묶인 행의 분류값이 서로 다르면 이 분류를 지나 상속할 수 없습니다.
             parent = None
-        elif not is_empty_classification(common[field]):
+        elif not is_name_placeholder(common[field]):
             parent = common[field]
             parent_used = field in fields
-        elif parent is not None and field in fields:
-            values[field] = "-" if parent_used else parent
+            values[field] = parent
+        elif parent is not None and not parent_used and field in fields:
+            values[field] = parent
             parent_used = True
     return values
 
