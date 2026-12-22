@@ -1,12 +1,20 @@
 # PDFsplitter
 
-PDF를 목차의 분류나 페이지 범위에 따라 여러 파일로 나눕니다. GUI와 CLI는 같은 분할 규칙을 사용합니다. 원본, 목차, 보정값, 분할 기준, 파일명 항목과 순서가 같으면 결과도 같습니다.
+PDF를 목차 엑셀의 분류나 페이지 범위에 따라 여러 파일로 나눕니다. GUI와 CLI는 같은 분할 규칙을 사용합니다. [docs/](docs/)에 있는 PDF와 같은 이름의 엑셀로 바로 실행하거나, [index-template.xlsx](index-template.xlsx)에 새 목차를 작성할 수 있습니다.
+
+## 설치
+
+Tkinter가 포함된 Python 3가 필요합니다. `PDFsplitter` 폴더에서 실행합니다.
+
+```powershell
+python -m pip install PyPDF2 openpyxl
+```
 
 ## 공통 기능
 
 ### 목차와 페이지 범위
 
-인덱스 엑셀(`.xlsx`)의 1행에 열 이름을 넣고 2행부터 목차를 입력합니다. 필수 헤더는 `대분류`와 `시작페이지`입니다.
+인덱스 엑셀(`.xlsx`)의 첫 시트 1행에 열 이름을 넣고 2행부터 한 행에 한 구간씩 입력합니다. 필수 헤더는 `대분류`와 `시작페이지`입니다.
 
 | A | B | C | D | E | F | G |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -66,14 +74,6 @@ PDF를 목차의 분류나 페이지 범위에 따라 여러 파일로 나눕니
 
 한 파일로 묶인 행에 서로 다른 분류값이나 옵션값이 섞이면 해당 항목은 파일명에서 생략합니다. 파일명이 비거나 겹치면 페이지 범위를 포함하거나 파일명 항목을 바꿉니다.
 
-## 설치
-
-Tkinter가 포함된 Python 3가 필요합니다. `PDFsplitter` 폴더에서 실행합니다.
-
-```powershell
-python -m pip install PyPDF2 openpyxl
-```
-
 ## GUI 사용법
 
 ```powershell
@@ -110,18 +110,33 @@ PDF 경로, 인덱스 엑셀 경로, 분할 기준, 파일명 항목, 결과 폴
 
 분할 중 범위 초과 경고가 나오면 `y`를 입력해 계속하거나 Enter로 취소합니다. 저장이 완료되면 터미널에 결과 경로가 표시됩니다.
 
-다음 명령은 CIIP 예제를 대분류로 묶고, 파일명에 대분류와 페이지 범위를 순서대로 넣어 저장 예정 목록을 확인합니다. `--offset 3`은 예제 엑셀에 저장된 값과 같으며 보정값 질문을 생략합니다.
+다음 명령은 `docs/`의 KISA 가이드라인 요약본을 대분류로 묶고, 파일명에 대분류와 페이지 범위를 넣어 저장 예정 목록을 보여줍니다. `--offset 4`는 이 인덱스의 G2 값과 같습니다. `--dry-run`을 빼면 지정한 폴더에 결과 PDF를 저장합니다.
 
 ```powershell
-python PDFsplitter.py -cli --pdf example/CIIP.pdf --index example/CIIP-index.xlsx --level 대분류 --fields "대분류,페이지 범위" --output example/CIIP_대분류 --offset 3 --dry-run
+$sample = 'docs/KISA(www.kisa.or.kr)/240513-(요약본)_SW_공급망_보안_가이드라인'
+python PDFsplitter.py -cli --pdf "$sample.pdf" --index "$sample.xlsx" `
+  --level 대분류 --fields '대분류,페이지 범위' --output './SW_공급망_대분류' --offset 4 --dry-run
 ```
+
+## 문서 자료와 인덱스 작성
+
+`docs/`는 발행 기관별로 정리되어 있습니다. 같은 폴더에서 확장자만 다른 `.pdf`와 `.xlsx`를 한 쌍으로 사용합니다.
+
+| 발행 기관 | 자료 폴더 |
+| --- | --- |
+| 한국인터넷진흥원(KISA) | [KISA 자료](docs/KISA%28www.kisa.or.kr%29/) |
+| 국가사이버안보센터(NCSC) | [NCSC 자료](docs/NCSC%28ncsc.go.kr%29/) |
+| 개인정보보호위원회(PIPC) | [PIPC 자료](docs/PIPC%28pipc.go.kr%29/) |
+
+새 인덱스를 만들 때는 [양식](index-template.xlsx)을 복사해 원본 PDF와 같은 폴더에 같은 이름으로 저장합니다. 목차의 장·절·항목을 대·중·소분류에 옮기고 시작 쪽을 본문과 대조합니다. 본문 앞·중간·뒤에서 인쇄 쪽수와 실제 PDF 위치의 차이가 일정하면 G2에 그 차이를 입력합니다. 중간에 쪽수가 다시 시작하는 등 차이가 달라지면 모든 구간을 실제 PDF 위치로 입력하고 G2는 `0`으로 둡니다. 목차가 없는 문서나 여러 제목이 같은 쪽에서 시작하는 경우는 [인덱스 작성·검증 가이드](SKILL.md)를 참고하세요.
 
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
 | [PDFsplitter.py](PDFsplitter.py) | GUI와 CLI, 엑셀 입출력, PDF 분할 |
-| [example/CIIP.pdf](example/CIIP.pdf) | 분할을 연습할 수 있는 예제 PDF ([KISA 원본 게시물](https://www.kisa.or.kr/2060204/form?lang_type=KO&postSeq=22)) |
-| [example/CIIP-index.xlsx](example/CIIP-index.xlsx) | 예제 PDF의 목차 엑셀 |
+| [docs/](docs/) | 기관별 PDF 및 분할 인덱스 엑셀 |
+| [index-template.xlsx](index-template.xlsx) | 새 분할 인덱스를 작성하는 엑셀 양식 |
+| [SKILL.md](SKILL.md) | 목차 확인, 분류, 페이지 보정 및 인덱스 검증 절차 |
 
 기존 구간 입력 도구와 개발 이력은 [PDFcutter-legacy](https://github.com/INIS2/PDFcutter-legacy)에서 확인할 수 있습니다.
